@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2020 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - ff9e297baf287e16071d3ac6ad7f6c13f11ac7fa - Kernel/Modules/AgentTicketEmail.pm
+# $origin: otobo - 5dcb47f98e7d345e3eaf1f9e5d5f0973484828df - Kernel/Modules/AgentTicketEmail.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -1695,6 +1695,19 @@ sub Run {
             if ( !$NewQueueID ) {
                 $Error{'DestinationInvalid'} = 'ServerError';
             }
+            else {
+                # check user permissions for selected queue
+                my $Tos = $Self->_GetTos(
+                    %GetParam,
+                    OwnerID        => $NewUserID,
+                    CustomerUserID => $CustomerUser,
+                );
+
+                if ( !$Tos->{$NewQueueID} ) {
+                    $Error{'DestinationInvalid'} = 'ServerError';
+                }
+            }
+
             if ( !$GetParam{Body} ) {
                 $Error{'BodyInvalid'} = 'ServerError';
             }
@@ -2349,11 +2362,11 @@ sub Run {
 # EO ITSMIncidentProblemManagement
 
         # get redirect screen
-        my $NextScreen = $Self->{Session}{UserCreateNextMask} || 'AgentTicketEmail';
+        my $NextScreen = $Self->{Session}{UserCreateNextMask} || 'AgentTicketEmail;Subaction=Created';
 
         # redirect
         return $LayoutObject->Redirect(
-            OP => "Action=$NextScreen;Subaction=Created;TicketID=$TicketID",
+            OP => "Action=$NextScreen;TicketID=$TicketID",
         );
     }
     elsif ( $Self->{Subaction} eq 'AJAXUpdate' ) {

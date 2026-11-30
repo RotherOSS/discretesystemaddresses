@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2020 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - ff9e297baf287e16071d3ac6ad7f6c13f11ac7fa - Kernel/Modules/AgentTicketForward.pm
+# $origin: otobo - fed15bdc72258606437c3bbf1830fce79061effc - Kernel/Modules/AgentTicketForward.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -79,11 +79,32 @@ sub Run {
 
     my $Output;
 
-    # get ACL restrictions
-    my %PossibleActions = ( 1 => $Self->{Action} );
+    # get layout object
+    my $LayoutObject = $Kernel::OM->Get('Kernel::Output::HTML::Layout');
 
     # get ticket object
     my $TicketObject = $Kernel::OM->Get('Kernel::System::Ticket');
+
+    # get config object
+    my $ConfigObject = $Kernel::OM->Get('Kernel::Config');
+
+    # get config for frontend module
+    my $Config = $ConfigObject->Get("Ticket::Frontend::$Self->{Action}");
+
+    # check permissions
+    my $Access = $TicketObject->TicketPermission(
+        Type     => $Config->{Permission},
+        TicketID => $Self->{TicketID},
+        UserID   => $Self->{UserID}
+    );
+
+    # error screen, don't show ticket
+    if ( !$Access ) {
+        return $LayoutObject->NoPermission(
+            Message    => $LayoutObject->{LanguageObject}->Translate( 'You need %s permissions!', $Config->{Permission} ),
+            WithHeader => 'yes',
+        );
+    }
 
     # get ticket data
     my %Ticket = $TicketObject->TicketGet(
@@ -96,6 +117,9 @@ sub Run {
         UserID  => $Self->{UserID},
     );
 
+    # get ACL restrictions
+    my %PossibleActions = ( 1 => $Self->{Action} );
+
     my $ACL = $TicketObject->TicketAcl(
         Data          => \%PossibleActions,
         Action        => $Self->{Action},
@@ -105,9 +129,6 @@ sub Run {
         UserID        => $Self->{UserID},
     );
     my %AclAction = $TicketObject->TicketAclActionData();
-
-    # get layout object
-    my $LayoutObject = $Kernel::OM->Get('Kernel::Output::HTML::Layout');
 
     # check if ACL restrictions exist
     if ( $ACL || IsHashRefWithData( \%AclAction ) ) {
@@ -182,18 +203,6 @@ sub Form {
 
     # get config for frontend module
     my $Config = $ConfigObject->Get("Ticket::Frontend::$Self->{Action}");
-
-    # check permissions
-    my $Access = $TicketObject->TicketPermission(
-        Type     => $Config->{Permission},
-        TicketID => $Self->{TicketID},
-        UserID   => $Self->{UserID}
-    );
-
-    # error screen, don't show ticket
-    if ( !$Access ) {
-        return $LayoutObject->NoPermission( WithHeader => 'yes' );
-    }
 
     my %GetParamExtended = $Self->_GetExtendedParams();
 
