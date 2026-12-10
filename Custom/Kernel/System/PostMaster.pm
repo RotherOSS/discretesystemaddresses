@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2020 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - 6efdc7bf2a3325277cd79a60f0f2407f8ad59e87 - Kernel/System/PostMaster.pm
+# $origin: otobo - 6612fe496b44562600bfe9d784700406959c2117 - Kernel/System/PostMaster.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -71,8 +71,9 @@ Don't use the constructor directly, use the ObjectManager instead:
     my $PostMasterObject = $Kernel::OM->Create(
         'Kernel::System::PostMaster',
         ObjectParams => {
-            Email        => \@ArrayOfEmailContent,
-            Trusted      => 1, # 1|0 ignore X-OTOBO header if false
+            CommunicationLogObject => $CommunicationLogObject,
+            Email                  => \@EmailLines,
+            Trusted                => 1, # 1|0 ignore X-OTOBO header if false
         },
     );
 
