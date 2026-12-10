@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2020 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - 389ee794db2207caaba34c91b1186b504c1c63d5 - Kernel/Modules/AgentTicketCompose.pm
+# $origin: otobo - a49b9bd8621990fac2bce7854ac9587dc1fb963d - Kernel/Modules/AgentTicketCompose.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -1627,7 +1627,12 @@ sub Run {
                 );
                 next CUSTOMER_USER_ID if !%Customer;
 
-                push @CustomerRecipients, "\"$Customer{UserFirstname} $Customer{UserLastname}\" <$Customer{UserEmail}>";
+                my $CustomerRecipient = $Kernel::OM->Get('Kernel::System::EmailAddress')->Format(
+                    Phrase               => "$Customer{UserFirstname} $Customer{UserLastname}",
+                    Address              => $Customer{UserEmail},
+                    AcceptInvalidAddress => 1,
+                );
+                push @CustomerRecipients, $CustomerRecipient;
             }
 
             $Data{To} = join( ',', @CustomerRecipients ) // '';
