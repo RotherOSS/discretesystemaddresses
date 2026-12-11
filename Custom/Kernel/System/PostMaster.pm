@@ -98,10 +98,6 @@ sub new {
     $Self->{ParserObject} = Kernel::System::EmailParser->new(
         Email => $Param{Email},
     );
-    $Self->{DestQueueObject} = Kernel::System::PostMaster::DestQueue->new( %{$Self} );
-    $Self->{NewTicketObject} = Kernel::System::PostMaster::NewTicket->new( %{$Self} );
-    $Self->{FollowUpObject}  = Kernel::System::PostMaster::FollowUp->new( %{$Self} );
-    $Self->{RejectObject}    = Kernel::System::PostMaster::Reject->new( %{$Self} );
 
 # Rother OSS / DiscreteSystemAddresses
 #    $Self->{DestQueueObject} = Kernel::System::PostMaster::DestQueue->new( %{$Self} );
