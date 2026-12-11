@@ -610,7 +610,7 @@ sub ReadEmail {
             'Kernel::System::PostMaster',
             ObjectParams => {
                 CommunicationLogObject => $CommunicationLogObject,
-                Email                  => [ map { $_ . "\n" } split( /\n/, $_[0] ) ],
+                Email                  => \$_[0],
                 Trusted                => 1,
             },
         );
